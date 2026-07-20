@@ -1,0 +1,41 @@
+---
+- name: Automatización de servidores con Ansible
+  hosts: servers
+  become: true
+  become_method: sudo
+
+  tasks:
+
+    - name: Actualizar los paquetes de APT del sistema operativo
+      apt:
+        update_cache: yes
+        upgrade: dist
+
+    - name: Crear el usuario itla en cada servidor
+      user:
+        name: itla
+        state: present
+        shell: /bin/bash
+
+    - name: Crear la carpeta app
+      file:
+        path: /home/ansible/app
+        state: directory
+        owner: ansible
+        group: ansible
+        mode: '0755'
+
+    - name: Crear el archivo hola.txt dentro de app
+      copy:
+        content: "Hola desde Ansible\n"
+        dest: /home/ansible/app/hola.txt
+        owner: ansible
+        group: ansible
+        mode: '0644'
+
+    - name: Instalar cowsay y htop
+      apt:
+        name:
+          - cowsay
+          - htop
+        state: present
